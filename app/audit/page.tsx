@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 
 type ToolEntry = {
   enabled: boolean;
@@ -102,14 +103,58 @@ export default function AuditPage() {
   const router = useRouter();
   const [results, setResults] = useState<AuditResult[]>([]);
   const [form, setForm] = useState<FormState | null>(null);
+  const [email, setEmail] = useState("");
+  const [emailStatus, setEmailStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [aiSummary, setAiSummary] = useState("");
+  const [summaryLoading, setSummaryLoading] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("auditForm");
     if (!saved) { router.push("/"); return; }
     const parsed: FormState = JSON.parse(saved);
     setForm(parsed);
-    setResults(runAuditEngine(parsed));
+    const auditResults = runAuditEngine(parsed);
+    setResults(auditResults);
+    fetchAiSummary(parsed, auditResults);
   }, [router]);
+
+  const fetchAiSummary = async (formData: FormState, auditResults: AuditResult[]) => {
+    setSummaryLoading(true);
+    try {
+      const totalSpend = Object.values(formData.tools).filter(t => t.enabled).reduce((s, t) => s + Number(t.monthlySpend), 0);
+      const totalSaving = auditResults.reduce((s, r) => s + r.potentialSaving, 0);
+      const toolsList = auditResults.map(r => `${r.toolName} (${r.currentPlan}, $${r.currentSpend}/mo)`).join(", ");
+      const issues = auditResults.filter(r => r.status !== "optimal").map(r => `${r.toolName}: ${r.recommendedAction}`).join("; ");
+
+      const response = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ totalSpend, totalSaving, toolsList, issues, useCase: formData.useCase, teamSize: formData.teamSize }),
+      });
+      const data = await response.json();
+      setAiSummary(data.summary);
+    } catch {
+      setAiSummary("");
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
+
+  const handleNotify = async () => {
+    if (!email || !form) return;
+    setEmailStatus("loading");
+    const totalSpend = Object.values(form.tools).filter(t => t.enabled).reduce((s, t) => s + Number(t.monthlySpend), 0);
+    const totalSaving = results.reduce((s, r) => s + r.potentialSaving, 0);
+    const { error } = await supabase.from("leads").insert({
+      email,
+      team_size: form.teamSize,
+      monthly_spend: totalSpend,
+      annual_saving: totalSaving * 12,
+      use_case: form.useCase,
+    });
+    if (error) { setEmailStatus("error"); return; }
+    setEmailStatus("success");
+  };
 
   if (!form) return <div className="min-h-screen flex items-center justify-center text-gray-500">Loading...</div>;
 
@@ -148,6 +193,17 @@ export default function AuditPage() {
             <p className="text-3xl font-bold text-green-600">${annualSaving}</p>
           </div>
         </div>
+
+        {(summaryLoading || aiSummary) && (
+          <div className="bg-white border border-blue-200 rounded-2xl p-6 mb-8">
+            <p className="text-sm font-semibold text-blue-600 mb-2">AI Audit Summary</p>
+            {summaryLoading ? (
+              <p className="text-gray-400 text-sm animate-pulse">Generating your personalized summary...</p>
+            ) : (
+              <p className="text-gray-700 leading-relaxed">{aiSummary}</p>
+            )}
+          </div>
+        )}
 
         {totalSaving > 500 && (
           <div className="bg-blue-600 text-white rounded-2xl p-6 mb-8 text-center">
@@ -188,10 +244,27 @@ export default function AuditPage() {
         <div className="bg-white border border-gray-200 rounded-2xl p-6 text-center">
           <p className="font-semibold text-gray-900 mb-1">Want to be notified of new optimizations?</p>
           <p className="text-sm text-gray-500 mb-4">We will alert you when better deals apply to your stack.</p>
-          <div className="flex gap-3 max-w-md mx-auto">
-            <input type="email" placeholder="your@email.com" className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">Notify me</button>
-          </div>
+          {emailStatus === "success" ? (
+            <p className="text-green-600 font-medium">You are on the list.</p>
+          ) : (
+            <div className="flex gap-3 max-w-md mx-auto">
+              <input
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              />
+              <button
+                onClick={handleNotify}
+                disabled={emailStatus === "loading"}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+              >
+                {emailStatus === "loading" ? "Saving..." : "Notify me"}
+              </button>
+            </div>
+          )}
+          {emailStatus === "error" && <p className="text-red-500 text-sm mt-2">Something went wrong. Please try again.</p>}
         </div>
       </main>
     </div>
