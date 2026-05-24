@@ -21,3 +21,15 @@
 **Blockers / what I'm stuck on:** The audit results were showing $0 savings for most test cases because I was testing with plans that are already optimal. Need to test with Business/Enterprise plans and small seat counts to trigger the overspending logic.
 
 **Plan for tomorrow:** Set up Supabase for lead capture. Connect the Notify me button to actually store emails. Add the Anthropic API integration for AI-generated audit summaries. Start working on shareable URLs.
+
+## Day 3 — 2026-05-24
+
+**Hours worked:** 4
+
+**What I did:** Set up Supabase database with a leads table and row level security policy. Created the Supabase client in lib/supabase.ts. Connected the Notify me button on the audit results page to actually save emails to the database. Created the AI summary API route at app/api/summary/route.ts. Deployed the full app to Vercel — live at https://ai-spend-audit-owz2j6lk0-niveditha0104s-projects.vercel.app
+
+**What I learned:** Learned how Next.js API routes work — any file at app/api/x/route.ts becomes a serverless endpoint automatically. Learned how to use Supabase client-side insert with row level security policies.
+
+**Blockers / what I'm stuck on:** Skipped the Anthropic API integration for the AI summary since it requires paid credits. The summary section will not appear but all other features are working.
+
+**Plan for tomorrow:** Write all required markdown files — ARCHITECTURE.md, REFLECTION.md, TESTS.md, PRICING_DATA.md, PROMPTS.md, GTM.md, ECONOMICS.md, USER_INTERVIEWS.md, LANDING_COPY.md, METRICS.md. Add GitHub Actions CI. Write 5 automated tests.
