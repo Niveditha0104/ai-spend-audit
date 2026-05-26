@@ -46,3 +46,15 @@
 **Blockers / what I'm stuck on:** None.
 
 **Plan for tomorrow:** Final day — update README.md with live URL and full project description, run tests to confirm they pass, do a final check of the live Vercel URL, and submit.
+
+## Day 5 — 2026-05-26
+
+**Hours worked:** 2
+
+**What I did:** Updated README.md with live URL, tech stack, setup instructions, and links to all docs. Created jest.config.js to configure TypeScript support for Jest. Ran all 5 automated tests — all passing. Final check of live Vercel URL confirmed working.
+
+**What I learned:** Jest requires explicit TypeScript configuration via ts-jest preset. The jest.config.js file with preset: 'ts-jest' and testEnvironment: 'node' is the minimal setup needed.
+
+**Blockers / what I'm stuck on:** None. Project is complete.
+
+**Plan for tomorrow:** Submit the project before the May 27 deadline.

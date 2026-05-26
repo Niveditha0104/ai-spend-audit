@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SpendLens — AI Spend Audit Tool
 
-## Getting Started
+A free 2-minute audit tool that helps startup teams identify overspending on AI subscriptions.
 
-First, run the development server:
+## Live Demo
+https://ai-spend-audit-owz2j6lk0-niveditha0104s-projects.vercel.app
 
+## What It Does
+- Enter your AI tools, plans, seats, and monthly spend
+- Audit engine analyses your stack against known pricing rules
+- Get exact recommendations — what to cut, what to downgrade
+- See monthly and annual savings figures instantly
+- Enter email to get notified of future optimizations
+
+## Tools Covered
+Cursor, GitHub Copilot, Claude, ChatGPT, Gemini, Windsurf
+
+## Tech Stack
+- Next.js 16 (App Router) + TypeScript
+- Tailwind CSS v4
+- Supabase (PostgreSQL) for lead capture
+- Vercel for deployment
+- Anthropic Claude API for AI summary
+
+## How to Run Locally
 ```bash
+git clone https://github.com/Niveditha0104/ai-spend-audit
+cd ai-spend-audit
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+Open http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Variables
+NEXT_PUBLIC_SUPABASE_URL=https://nclixsizemijlbedngva.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_8IA_ywIJeILNwo5B0cMYSA_8m_p0FCc
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
+- `app/page.tsx` — spend input form
+- `app/audit/page.tsx` — audit results page
+- `app/api/summary/route.ts` — AI summary API route
+- `lib/supabase.ts` — Supabase client
+- `__tests__/auditEngine.test.ts` — automated tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Docs
+- [Architecture](ARCHITECTURE.md)
+- [Pricing Data](PRICING_DATA.md)
+- [GTM Strategy](GTM.md)
+- [Economics](ECONOMICS.md)
+- [User Interviews](USER_INTERVIEWS.md)
+- [Reflection](REFLECTION.md)
+- [Tests](TESTS.md)
+- [Prompts](PROMPTS.md)
+- [Landing Copy](LANDING_COPY.md)
+- [Metrics](METRICS.md)
